@@ -1,0 +1,531 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AETHER-BIOVISION // 3D Parametric HMR Biomechanical Engine</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;800;900&family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./src/style.css">
+</head>
+<body class="cyber-theme">
+  <!-- Top Global Navigation HUD -->
+  <header class="hud-header">
+    <div class="header-left">
+      <div class="logo-cluster">
+        <div class="logo-icon-pulse">
+          <svg viewBox="0 0 24 24" class="pulse-svg">
+            <polygon points="12,2 22,8.5 22,15.5 12,22 2,15.5 2,8.5" fill="none" stroke="currentColor" stroke-width="2" />
+            <circle cx="12" cy="12" r="3" fill="currentColor" />
+          </svg>
+        </div>
+        <div class="logo-titles">
+          <span class="logo-brand">AETHER // BIOVISION</span>
+          <span class="logo-sub">PARAMETRIC 3D HMR BIOMECHANICAL ENGINE</span>
+        </div>
+      </div>
+      <div class="badge-status-cluster">
+        <span class="status-pill status-live" id="system-status-indicator">
+          <span class="dot-live"></span> PIPELINE ACTIVE
+        </span>
+        <span class="status-metric" id="fps-display">60.0 FPS</span>
+        <span class="status-metric latency-metric" id="latency-display">12.4 ms</span>
+      </div>
+    </div>
+
+    <div class="header-center">
+      <!-- Lift Mode Selector -->
+      <div class="control-group-lift">
+        <label for="lift-select">TARGET COMPOUND LIFT:</label>
+        <select id="lift-select" class="cyber-select">
+          <option value="Barbell_Squat">BARBELL BACK SQUAT</option>
+          <option value="Front_Squat">FRONT SQUAT</option>
+          <option value="Conventional_Deadlift">CONVENTIONAL DEADLIFT</option>
+          <option value="Sumo_Deadlift">SUMO DEADLIFT</option>
+          <option value="Overhead_Press">OVERHEAD PRESS</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="header-right">
+      <!-- Source Controls -->
+      <div class="source-pills">
+        <button id="btn-source-benchmark" class="source-btn active" title="1-Click Preloaded Benchmark Lifts">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+          BENCHMARK
+        </button>
+        <button id="btn-source-webcam" class="source-btn" title="Live Optical Edge Vision">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><circle cx="12" cy="12" r="3.2"/><path d="M9 2L7.17 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2h-3.17L15 2H9zm3 15c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5z"/></svg>
+          LIVE CAM
+        </button>
+        <label for="video-upload-input" class="source-btn" title="Upload Lift Video">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><path d="M9 16h6v-6h4l-7-7-7 7h4zm-4 2h14v2H5z"/></svg>
+          UPLOAD VIDEO
+          <input type="file" id="video-upload-input" accept="video/*" style="display: none;">
+        </label>
+      </div>
+
+      <!-- Audio Synthesizer, Sound FX, Audit Report & Gemini Settings Toggle -->
+      <button id="btn-toggle-sound" class="icon-toggle active" title="Cyber Web Audio Sound FX">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M12 3v10.55c-.59-.34-1.27-.55-2-.55-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4V7h4V3h-6z"/></svg>
+      </button>
+      <button id="btn-toggle-voice" class="icon-toggle active" title="AI Voice Coach Synthesizer">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/></svg>
+      </button>
+      <button id="btn-open-audit" class="icon-toggle" title="Biomechanical Audit Report">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-5 14H7v-2h7v2zm3-4H7v-2h10v2zm0-4H7V7h10v2z"/></svg>
+      </button>
+      <button id="btn-gemini-modal" class="icon-toggle" title="Gemini 3.8 Flash AI Settings">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M19 9l1.25-2.75L23 5l-2.75-1.25L19 1l-1.25 2.75L15 5l2.75 1.25zm-7.5.5L9 4 6.5 9.5 1 12l5.5 2.5L9 20l2.5-5.5L17 12z"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- Benchmark Scenario Bar (Visible in Benchmark mode) -->
+  <div class="benchmark-scenario-bar" id="benchmark-bar">
+    <div class="scenario-label">SELECT BENCHMARK SCENARIO:</div>
+    <div class="scenario-chips">
+      <button class="chip active" data-scenario="valgus_squat">
+        <span class="chip-status fault">FAULT</span> SQUAT: DYNAMIC KNEE VALGUS (> 15°)
+      </button>
+      <button class="chip" data-scenario="clean_squat">
+        <span class="chip-status nominal">NOMINAL</span> SQUAT: CLEAN PARALLEL REPS
+      </button>
+      <button class="chip" data-scenario="lumbar_deadlift">
+        <span class="chip-status fault">FAULT</span> DEADLIFT: LUMBAR SPINE FLEXION (> 22°)
+      </button>
+      <button class="chip" data-scenario="overhead_press">
+        <span class="chip-status nominal">NOMINAL</span> OVERHEAD PRESS: BAR PATH RIBBON
+      </button>
+    </div>
+    <div class="playback-controls">
+      <button id="btn-play-pause" class="playback-btn">
+        <svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor"><polygon points="5,3 19,12 5,21"/></svg>
+        <span>RUN LIFT</span>
+      </button>
+      <div class="scrub-container">
+        <input type="range" id="benchmark-scrubber" min="0" max="100" value="0" step="1" class="cyber-slider">
+        <span id="scrub-time" class="scrub-text">0.00s / 4.00s</span>
+      </div>
+      <!-- Interactive Keyframe Bookmark Chips -->
+      <div class="keyframe-bookmarks" id="keyframe-bookmarks-container">
+        <button class="bookmark-btn" data-time="0.0" title="Setup position">SETUP</button>
+        <button class="bookmark-btn" data-time="0.8" title="Descent start">DESCENT</button>
+        <button class="bookmark-btn" data-time="2.2" title="Bottom inflection / hole">HOLE</button>
+        <button class="bookmark-btn" data-time="2.6" title="Concentric sticking point">STICKING</button>
+        <button class="bookmark-btn" data-time="3.4" title="Lockout completion">LOCKOUT</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Dedicated Live Cam Settings & Calibration Bar (Shown in Live Cam Mode) -->
+  <div class="live-cam-bar" id="live-cam-bar" style="display: none;">
+    <div class="cam-controls-group">
+      <div class="control-label">OPTICAL DEVICE:</div>
+      <select id="cam-device-select" class="cyber-select">
+        <option value="">SCANNING CAMERAS...</option>
+      </select>
+      <select id="cam-resolution-select" class="cyber-select">
+        <option value="720">720p HD [60 FPS]</option>
+        <option value="1080">1080p FHD</option>
+        <option value="480">480p HIGH SPEED</option>
+      </select>
+    </div>
+
+    <div class="cam-action-group">
+      <button id="btn-mirror-cam" class="chip active" title="Toggle natural gym mirror view">
+        MIRROR: ON
+      </button>
+      <button id="btn-calibrate-stance" class="chip" title="Zero stance width and joint offsets">
+        CALIBRATE STANCE
+      </button>
+      <button id="btn-countdown-lift" class="playback-btn" title="Start 3-2-1 Audio Countdown">
+        <svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 14h-2v-2h2v2zm0-4h-2V7h2v5z"/></svg>
+        <span>START 3-2-1 LIFT</span>
+      </button>
+      <button id="btn-record-clip" class="chip chip-rec" title="Record set and download video clip">
+        <span class="chip-status fault">REC</span>
+        <span id="record-btn-text">RECORD CLIP</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Master Cockpit Workspace -->
+  <main class="cockpit-grid">
+    <!-- Left Column: 3D Parametric WebGL Viewport (Primary Visualizer) -->
+    <section class="cockpit-panel panel-webgl">
+      <div class="panel-header">
+        <div class="panel-title">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><polygon points="12,2 2,7 12,12 22,7"/><polyline points="2,17 12,22 22,17"/><polyline points="2,12 12,17 22,12"/></svg>
+          PATHWAY B: MONOCULAR 3D PARAMETRIC MESH RECOVERY [SMPL-X]
+        </div>
+        <div class="webgl-layer-toggles">
+          <button id="toggle-mesh" class="layer-btn active" title="Toggle Surface Mesh">MESH</button>
+          <button id="toggle-skeleton" class="layer-btn active" title="Toggle 3D Kinematic Skeleton">SKELETON</button>
+          <button id="toggle-barbell" class="layer-btn active" title="Toggle 3D Olympic Barbell">BARBELL</button>
+          <button id="toggle-ghost" class="layer-btn" title="Toggle Holographic Ideal Ghost Form">GHOST</button>
+          <button id="toggle-vectors" class="layer-btn active" title="Toggle 3D Kinematic Vectors">VECTORS</button>
+          <button id="toggle-midfoot" class="layer-btn active" title="Toggle Mid-Foot Laser Plane">LASER</button>
+          <button id="toggle-wireframe" class="layer-btn" title="Toggle Holographic Wireframe">WIRE</button>
+        </div>
+      </div>
+
+      <div class="webgl-container" id="webgl-mount">
+        <!-- Three.js Canvas mounts here -->
+        <div class="camera-preset-dock">
+          <button class="cam-btn active" data-view="orbit">FREE ORBIT</button>
+          <button class="cam-btn" data-view="sagittal">SAGITTAL (SIDE)</button>
+          <button class="cam-btn" data-view="frontal">FRONTAL</button>
+          <button class="cam-btn" data-view="top">OVERHEAD</button>
+        </div>
+
+        <div class="mesh-telemetry-overlay">
+          <div class="telemetry-chip">VERTICES: <span id="telemetry-verts">N = 6,890</span></div>
+          <div class="telemetry-chip">JOINTS: <span id="telemetry-joints">K = 24</span></div>
+          <div class="telemetry-chip">HEATMAP: <span class="heat-text">REAL-TIME BIOMECH STRESS</span></div>
+        </div>
+
+        <!-- Stress Legend -->
+        <div class="stress-legend">
+          <span class="legend-label">JOINT STRESS</span>
+          <div class="legend-bar"></div>
+          <div class="legend-markers">
+            <span>NOMINAL</span>
+            <span>WARN</span>
+            <span>CRITICAL</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Center/Right Upper: Dual-View 2D Optical Edge Canvas & Telemetry -->
+    <section class="cockpit-panel panel-optical">
+      <div class="panel-header">
+        <div class="panel-title">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="3"/></svg>
+          PATHWAY A: EDGE 2D FILTERED VISION [ONE-EURO & SAVITZKY-GOLAY]
+        </div>
+        <div class="panel-sub-indicator" id="filter-status">JITTER FILTER: 0.04 BETA ACTIVE</div>
+      </div>
+
+      <div class="optical-viewport" id="optical-viewport-container">
+        <!-- Video element for Webcam or Upload -->
+        <video id="input-video" playsinline muted style="display: none;"></video>
+        <!-- 2D Overlay Canvas -->
+        <canvas id="optical-canvas" class="optical-canvas"></canvas>
+
+        <!-- Live Cam Framing Status Indicator -->
+        <div class="framing-chip optimal" id="cam-framing-status" style="display: none;">
+          <span class="framing-dot"></span>
+          <span id="framing-status-text">INITIALIZING TRACKING...</span>
+        </div>
+
+        <!-- Recording Time Badge -->
+        <div class="rec-time-badge" id="rec-time-badge" style="display: none;">
+          <span class="rec-dot-pulse"></span>
+          <span>REC</span>
+          <strong id="rec-timer-val">00:00</strong>
+        </div>
+
+        <!-- 3-2-1 Audio Visual Countdown Overlay -->
+        <div class="countdown-overlay" id="countdown-overlay" style="display: none;">
+          <div class="countdown-big-text" id="countdown-number">3</div>
+          <div class="countdown-sub">GET READY // POSITION IN FRAME</div>
+        </div>
+
+        <div class="optical-hud-overlay">
+          <div class="hud-stat-box">
+            <span class="stat-label">BARBELL SAGITTAL DRIFT</span>
+            <span class="stat-val" id="bar-drift-val">0.0 cm</span>
+          </div>
+          <div class="hud-stat-box">
+            <span class="stat-label">BAR VELOCITY (VERTICAL)</span>
+            <span class="stat-val" id="bar-vel-val">0.00 m/s</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Center/Right Lower: Kinematic Calculus Dashboard -->
+    <section class="cockpit-panel panel-telemetry">
+      <div class="panel-header">
+        <div class="panel-title">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><path d="M3.5 18.49l6-6.01 4 4L22 6.92l-1.41-1.41-7.09 7.97-4-4L2 16.99z"/></svg>
+          3D VECTOR KINEMATIC CALCULUS & REP STATE ENGINE
+        </div>
+      </div>
+
+      <div class="telemetry-deck">
+        <!-- Circular Angle Gauges -->
+        <div class="gauges-cluster">
+          <div class="gauge-card">
+            <div class="gauge-svg-wrapper">
+              <svg viewBox="0 0 100 100" class="gauge-svg">
+                <circle cx="50" cy="50" r="42" class="gauge-track" />
+                <circle cx="50" cy="50" r="42" class="gauge-fill" id="gauge-knee-fill" />
+              </svg>
+              <div class="gauge-center-text">
+                <span class="gauge-value" id="val-knee-angle">180°</span>
+                <span class="gauge-sub">KNEE FLEXION</span>
+              </div>
+            </div>
+            <div class="gauge-footer">VEL: <span id="val-knee-vel">0.0°/s</span></div>
+          </div>
+
+          <div class="gauge-card">
+            <div class="gauge-svg-wrapper">
+              <svg viewBox="0 0 100 100" class="gauge-svg">
+                <circle cx="50" cy="50" r="42" class="gauge-track" />
+                <circle cx="50" cy="50" r="42" class="gauge-fill" id="gauge-valgus-fill" />
+              </svg>
+              <div class="gauge-center-text">
+                <span class="gauge-value" id="val-valgus-angle">0.0°</span>
+                <span class="gauge-sub">KNEE VALGUS</span>
+              </div>
+            </div>
+            <div class="gauge-footer">THRESHOLD: 12.0°</div>
+          </div>
+
+          <div class="gauge-card">
+            <div class="gauge-svg-wrapper">
+              <svg viewBox="0 0 100 100" class="gauge-svg">
+                <circle cx="50" cy="50" r="42" class="gauge-track" />
+                <circle cx="50" cy="50" r="42" class="gauge-fill" id="gauge-lumbar-fill" />
+              </svg>
+              <div class="gauge-center-text">
+                <span class="gauge-value" id="val-lumbar-angle">0.0°</span>
+                <span class="gauge-sub">LUMBAR FLEXION</span>
+              </div>
+            </div>
+            <div class="gauge-footer">THRESHOLD: 15.0°</div>
+          </div>
+
+          <div class="gauge-card form-score-card">
+            <div class="gauge-svg-wrapper">
+              <svg viewBox="0 0 100 100" class="gauge-svg">
+                <circle cx="50" cy="50" r="42" class="gauge-track" />
+                <circle cx="50" cy="50" r="42" class="gauge-fill form-score-fill" id="gauge-form-fill" />
+              </svg>
+              <div class="gauge-center-text">
+                <span class="gauge-value form-score-val" id="val-form-index">100%</span>
+                <span class="gauge-sub">FORM QUALITY</span>
+              </div>
+            </div>
+            <div class="gauge-footer">COMPOSITE INDEX</div>
+          </div>
+        </div>
+
+        <!-- Rep Phase Pipeline Indicator -->
+        <div class="rep-phase-indicator">
+          <div class="rep-counter-pill">
+            <span class="pill-label">REPS COMPLETED</span>
+            <span class="pill-count" id="rep-counter-num">0</span>
+          </div>
+          <div class="phase-pipeline">
+            <div class="phase-step active" id="phase-SETUP">SETUP</div>
+            <div class="phase-step" id="phase-ECCENTRIC">ECCENTRIC</div>
+            <div class="phase-step" id="phase-INFLECTION">HOLE / INFLECTION</div>
+            <div class="phase-step" id="phase-CONCENTRIC">CONCENTRIC</div>
+            <div class="phase-step" id="phase-LOCKOUT">LOCKOUT</div>
+          </div>
+        </div>
+
+        <!-- Advanced Kinetic Force, Power & Foot Pressure Balance Deck -->
+        <div class="kinetics-cop-row">
+          <!-- Power & Lumbar Torque -->
+          <div class="kinetic-stat-card">
+            <div class="stat-header">INSTANTANEOUS POWER</div>
+            <div class="stat-big-val"><span id="val-power-watts">0</span> <span class="unit">WATTS</span></div>
+            <div class="stat-sub-info">LUMBAR TORQUE: <span id="val-lumbar-torque">0.0</span> N·m</div>
+          </div>
+
+          <!-- Sticking Point & Velocity Loss -->
+          <div class="kinetic-stat-card">
+            <div class="stat-header">STICKING POINT & FATIGUE</div>
+            <div class="stat-big-val" id="val-sticking-status">NOMINAL</div>
+            <div class="stat-sub-info">VELOCITY LOSS: <span id="val-fatigue-loss">0.0%</span></div>
+          </div>
+
+          <!-- Center of Pressure (CoP) Foot Balance Radar -->
+          <div class="cop-balance-card">
+            <div class="stat-header">FOOT BALANCE (CoP): <span id="cop-bias-text" class="cop-tag">OPTIMAL</span></div>
+            <div class="cop-bars-container">
+              <div class="cop-bar-group">
+                <span class="cop-label">HEEL</span>
+                <div class="cop-bar-track"><div class="cop-bar-fill" id="cop-heel-bar" style="width: 40%;"></div></div>
+                <span class="cop-val" id="cop-heel-val">40%</span>
+              </div>
+              <div class="cop-bar-group">
+                <span class="cop-label">MID</span>
+                <div class="cop-bar-track"><div class="cop-bar-fill" id="cop-midfoot-bar" style="width: 40%;"></div></div>
+                <span class="cop-val" id="cop-midfoot-val">40%</span>
+              </div>
+              <div class="cop-bar-group">
+                <span class="cop-label">TOE</span>
+                <div class="cop-bar-track"><div class="cop-bar-fill" id="cop-forefoot-bar" style="width: 20%;"></div></div>
+                <span class="cop-val" id="cop-forefoot-val">20%</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Real-Time Kinematic Charts -->
+        <div class="charts-row">
+          <div class="chart-box">
+            <div class="chart-header">3D KNEE FLEXION ANGLE [°]</div>
+            <canvas id="chart-knee-angle"></canvas>
+          </div>
+          <div class="chart-box">
+            <div class="chart-header">BARBELL VERTICAL VELOCITY [m/s]</div>
+            <canvas id="chart-bar-velocity"></canvas>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Right Column: Safety Radar & Gemini AI Coach Terminal -->
+    <aside class="cockpit-panel panel-intelligence">
+      <!-- Biomechanical Violation Radar -->
+      <div class="sub-panel violation-radar-container">
+        <div class="panel-header">
+          <div class="panel-title">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><path d="M12 2L1 21h22L12 2zm0 3.99L19.53 19H4.47L12 5.99zM11 10h2v4h-2zm0 6h2v2h-2z"/></svg>
+            BIOMECHANICAL VIOLATION RADAR
+          </div>
+        </div>
+
+        <div class="violation-alert-area" id="violation-alert-container">
+          <div class="nominal-banner">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>
+            <span>ALL KINEMATIC VECTORS NOMINAL</span>
+          </div>
+        </div>
+
+        <!-- Joint Stress Breakdown Matrix -->
+        <div class="joint-stress-matrix">
+          <div class="joint-row" id="row-knees">
+            <span class="joint-name">KNEES (VALGUS / VARUS)</span>
+            <div class="joint-stress-meter"><div class="meter-bar" style="width: 0%;"></div></div>
+            <span class="joint-status-text">NOMINAL</span>
+          </div>
+          <div class="joint-row" id="row-lumbar">
+            <span class="joint-name">LUMBAR SPINE (FLEXION)</span>
+            <div class="joint-stress-meter"><div class="meter-bar" style="width: 0%;"></div></div>
+            <span class="joint-status-text">NOMINAL</span>
+          </div>
+          <div class="joint-row" id="row-barbell">
+            <span class="joint-name">BAR PATH (MIDFOOT DRIFT)</span>
+            <div class="joint-stress-meter"><div class="meter-bar" style="width: 0%;"></div></div>
+            <span class="joint-status-text">NOMINAL</span>
+          </div>
+          <div class="joint-row" id="row-depth">
+            <span class="joint-name">HIP CREASE SQUAT DEPTH</span>
+            <div class="joint-stress-meter"><div class="meter-bar" style="width: 0%;"></div></div>
+            <span class="joint-status-text">NOMINAL</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Gemini AI Coach Cockpit -->
+      <div class="sub-panel gemini-coach-container">
+        <div class="panel-header">
+          <div class="panel-title gemini-title">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><path d="M19 9l1.25-2.75L23 5l-2.75-1.25L19 1l-1.25 2.75L15 5l2.75 1.25zm-7.5.5L9 4 6.5 9.5 1 12l5.5 2.5L9 20l2.5-5.5L17 12z"/></svg>
+            GEMINI 3.8 FLASH // MULTIMODAL COACH
+          </div>
+          <span class="coach-engine-badge" id="coach-badge">AUTONOMOUS EXPERT</span>
+        </div>
+
+        <div class="coach-dialogue-body">
+          <div class="coach-audio-cue-card">
+            <div class="cue-header">
+              <span class="cue-label">TACTICAL AUDIO CUE</span>
+              <span class="voice-anim-bars" id="voice-anim">
+                <span></span><span></span><span></span><span></span>
+              </span>
+            </div>
+            <div class="cue-text" id="coach-audio-cue">"Brace core. Keep knees tracking over 2nd toes."</div>
+          </div>
+
+          <div class="coach-rationale-box">
+            <div class="rationale-header">BIOMECHANICAL RATIONALE</div>
+            <p class="rationale-text" id="coach-rationale-text">
+              Kinematic trajectory nominal. Symmetrical drive observed with optimal bar trajectory aligned over mid-foot vertical baseline.
+            </p>
+          </div>
+        </div>
+      </div>
+    </aside>
+  </main>
+
+  <!-- Gemini API Key Configuration Modal -->
+  <div class="cyber-modal" id="gemini-modal" style="display: none;">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3>CONFIGURE GEMINI 3.8 FLASH PIPELINE</h3>
+        <button id="btn-close-modal" class="btn-close">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p class="modal-desc">
+          Enter your Google Gemini API key to enable real-time multimodal reasoning for Olympic coaching feedback. If left blank, the platform uses its built-in zero-latency Autonomous Biomechanical Expert Engine.
+        </p>
+        <div class="input-field">
+          <label for="gemini-key-input">GEMINI API KEY:</label>
+          <input type="password" id="gemini-key-input" placeholder="AIzaSy..." class="cyber-input">
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button id="btn-save-key" class="cyber-btn primary">SAVE & CONNECT</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Biomechanical Audit Report Modal -->
+  <div class="cyber-modal" id="audit-modal" style="display: none;">
+    <div class="modal-card modal-wide">
+      <div class="modal-header">
+        <h3>BIOMECHANICAL AUDIT & KINEMATIC PERFORMANCE REPORT</h3>
+        <button id="btn-close-audit" class="btn-close">&times;</button>
+      </div>
+      <div class="modal-body audit-modal-body">
+        <div class="audit-summary-bar">
+          <div class="audit-stat"><span>SESSION LIFT:</span> <strong>BARBELL SQUAT</strong></div>
+          <div class="audit-stat"><span>ALGORITHM:</span> <strong>DUAL-PATHWAY HMR [SMPL-X]</strong></div>
+          <div class="audit-stat"><span>SAMPLING RATE:</span> <strong>60 FPS SYNC</strong></div>
+        </div>
+
+        <div class="audit-table-wrapper">
+          <table class="cyber-table">
+            <thead>
+              <tr>
+                <th>REP #</th>
+                <th>DURATION</th>
+                <th>MAX DEPTH</th>
+                <th>PEAK VALGUS</th>
+                <th>LUMBAR FLEX</th>
+                <th>PEAK VEL</th>
+                <th>STICKING VEL</th>
+                <th>PEAK POWER</th>
+                <th>FORM INDEX</th>
+                <th>STATUS</th>
+              </tr>
+            </thead>
+            <tbody id="audit-table-body">
+              <!-- Rep rows populated dynamically -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <div class="footer-actions">
+          <button id="btn-export-csv" class="cyber-btn secondary">EXPORT CSV</button>
+          <button id="btn-export-json" class="cyber-btn primary">EXPORT JSON</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>
