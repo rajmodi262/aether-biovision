@@ -9,81 +9,29 @@
 ![Skeleton and bar tracking](docs/images/02-valgus.jpg)
 
 
-A dual-pathway edge vision and kinematic calculus platform for compound lifts (Barbell Squat, Conventional/Sumo Deadlift, and Overhead Press).
+A Python engine turns body points into joint angles, bar path, repetitions and form warnings. A Three.js page shows it all in 3D.
 
----
+## How it works
 
-## Architecture Overview
-
-```
-                                  ┌────────────────────────────────────────────────┐
-                                  │       Video Ingestion Pipeline (60 FPS)        │
-                                  │    (Webcam / Video Upload / Benchmark Lifts)   │
-                                  └───────────────────────┬────────────────────────┘
-                                                          │
-                                  ┌───────────────────────▼────────────────────────┐
-                                  │      Dual-Pathway Vision Architecture          │
-                                  └────────────────────────────────────────────────┘
-                                     /                                          \
-                 [Pathway A: Edge 2D Filtered Stream]         [Pathway B: Monocular 3D Parametric Mesh Engine]
-                 • MediaPipe Pose 33-Landmarks                • Parametric formulation (Shape β, Pose θ, γ)
-                 • One-Euro Adaptive Low-Pass Filter          • SMPL-X compatible Vertex & Joint Regressor
-                 • Savitzky-Golay Polynomial Smoother         • Anatomical Prior & Reprojection Optimization
-                                     \                                          /
-                                  ┌───▼────────────────────────────────────────▼───┐
-                                  │          3D Vector Kinematic Calculus          │
-                                  │  • 3D Joint Angles (θ_K)                       │
-                                  │  • Angular Velocity (ω_K) & Accel (α_K)        │
-                                  │  • Barbell Trajectory & Mid-Foot Balance Line  │
-                                  └───────────────────────┬────────────────────────┘
-                                                          │
-                                  ┌───────────────────────▼────────────────────────┐
-                                  │      Biomechanical Safety Rule Engine          │
-                                  │  • Dynamic Knee Valgus (> 12° collapse)        │
-                                  │  • Lumbar Spine Flexion & Butt-Wink Under Load │
-                                  │  • Bar Path Drift & Asymmetry Detection        │
-                                  │  • Lift Phase State Machine & Rep Counter      │
-                                  └───────────────────────┬────────────────────────┘
-                                                          │
-                        ┌─────────────────────────────────┴─────────────────────────────────┐
-                        │                                                                   │
-┌───────────────────────▼────────────────────────┐                 ┌────────────────────────▼───────────────────────┐
-│    Gemini Multimodal Coaching Pipeline         │                 │   Three.js WebGL Cyber-Biomechanical HUD       │
-│ • Serialized Telemetry JSON payload            │                 │ • Real-time 3D Parametric Mesh + Wireframe     │
-│ • Gemini 3.8 Flash Tactical Coaching Cues      │                 │ • Dynamic Joint Stress Heatmaps (RGB shaders)  │
-│ • Local Real-Time Fallback Expert Engine       │                 │ • 3D Kinematic Vectors (Laser plane, Valgus)   │
-│ • Web Speech Audio Synthesizer Cues            │                 │ • Live Telemetry Dashboard & Rep Charts        │
-└────────────────────────────────────────────────┘                 └────────────────────────────────────────────────┘
+```mermaid
+flowchart LR
+  S["Demo lift, camera or video"] --> P["Body points<br/>MediaPipe Pose in the browser"]
+  P -->|WebSocket| E["Python engine"]
+  E --> A["Angles, bar path, repetition phase"]
+  A --> R["Fixed limits and a form score"]
+  R --> T["Tip: built-in rules, or Gemini with your own key"]
+  T --> V["3D figure, gauges, charts, voice"]
 ```
 
----
+## Features
 
-## Key Features
-
-1. **Dual-Pathway Edge Vision Engine**:
-   - **Pathway A (60–120 FPS)**: MediaPipe Pose landmark tracking filtered via an **Adaptive 1D Exponential Filter (One-Euro Filter)** and **Savitzky-Golay Polynomial Smoother** for zero jitter and zero phase lag during explosive transitions.
-   - **Pathway B (30–60 FPS)**: Monocular 3D Parametric Mesh Recovery (SMPL-X formulation with shape $\boldsymbol{\beta}$, pose $\boldsymbol{\theta}$, linear blend skinning, and anatomical joint limit prior $\mathcal{L}_{\text{prior}}$).
-2. **3D Vector Kinematics Engine**:
-   - Computes exact 3D anatomical joint angles ($\theta_K$), angular velocities ($\boldsymbol{\omega}_K$), and accelerations ($\boldsymbol{\alpha}_K$).
-   - Calculates **Dynamic Knee Valgus** medial collapse angle.
-   - Measures **Lumbar Spine Flexion** curvature across Thoracic $\to$ Lumbar $\to$ Pelvis chain.
-   - Tracks 3D **Barbell Sagittal Drift** relative to the mid-foot vertical balance line.
-   - High-precision **Rep State Machine** (`SETUP` $\to$ `ECCENTRIC` $\to$ `INFLECTION` $\to$ `CONCENTRIC` $\to$ `LOCKOUT`).
-3. **Biomechanical Safety Rule Engine**:
-   - Deterministic triggers for Dynamic Knee Valgus ($> 12^\circ$), Lumbar Spine Flexion ($> 15^\circ$), Insufficient Parallel Squat Depth, and Bar Drift ($> 10\text{ cm}$).
-   - Computes composite **Form Quality Index (FQI)** (0–100%).
-4. **Gemini 3.8 Flash Multimodal Agent**:
-   - Serializes kinematic telemetry JSON to Gemini Flash for real-time Olympic coaching directives.
-   - Instant fallback to an embedded **Autonomous Biomechanical Expert Engine** when offline.
-5. **Futuristic Three.js WebGL HUD**:
-   - Real-time 3D Parametric Human Mesh with dynamic per-vertex RGB stress heatmaps (Green $\to$ Amber $\to$ Red).
-   - 3D Kinematic Skeleton with glowing joint spheres and bone cylinders.
-   - 3D Kinematic Overlays: Translucent Mid-Foot Vertical Laser Plane, 3D Barbell Path Ribbon, Knee Valgus Directional Arrows.
-   - Side-by-side synchronized 2D optical analysis overlay with scrubbable timeline.
-   - Web Speech API voice coach for real-time audio cues during lifts.
-   - 1-Click Preloaded Benchmark Lift Scenarios (Valgus Squat Fault, Clean Squat, Lumbar Deadlift Fault, Overhead Press).
-
----
+- Joint angles from 3D points, and the path of the bar over the middle of the foot.
+- Repetition phases: setup, down, bottom, up, lockout.
+- Warnings for knees falling inward (over 12 degrees), bar drift (over 10 cm), low depth and uneven legs.
+- A form score from 10 to 100.
+- A simple 3D body (932 points), skeleton, barbell, arrows and an "ideal" ghost figure.
+- Four built-in demo lifts, a report with CSV and JSON export, sound and a voice coach.
+- Tips work without the internet. With your own key, Gemini writes them.
 
 ## Screens
 
@@ -146,6 +94,13 @@ http://localhost:5173
 
 ## Known limits
 
-- The benchmark lifts are generated by code, not filmed athletes.
-- Speeds named above are design targets. They were not measured for this README.
-- This is a student project, not medical advice.
+Found while testing the whole chain:
+
+- **The round-back warning does not work yet.** The engine replaces the back point with a point on a straight line, so the bend is always 0 degrees. The deadlift demo therefore scores 100%.
+- **Camera mode is experimental.** In a front view, left and right are swapped for the knee rule, and the height is stretched, which changes angles.
+- The clean squat demo gets a bar warning (up to 16 cm).
+- The counter is made for squats. The deadlift and press demos count 0 repetitions.
+- Power and torque assume 100 kg.
+- The report stores the values at the end of a repetition, not the worst ones.
+- The demo lifts are generated by code, not filmed athletes. Accuracy with real people was not measured.
+- This is a student project, not medical or training advice.
